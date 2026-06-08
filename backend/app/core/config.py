@@ -2,6 +2,7 @@
 Configuration settings for EduTutor BD
 All values loaded from Vercel Environment Variables
 """
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
@@ -14,7 +15,10 @@ class Settings(BaseSettings):
     # Supabase
     SUPABASE_URL: str = ""
     SUPABASE_ANON_KEY: str = ""
-    SUPABASE_SERVICE_KEY: str = ""
+    SUPABASE_SERVICE_KEY: str = Field(
+        default="",
+        validation_alias=AliasChoices("SUPABASE_SERVICE_KEY", "SUPABASE_SERVICE_ROLE_KEY"),
+    )
 
     # ChromaDB path (relative, included in repo)
     CHROMA_DB_PATH: str = "./data/chroma_db"

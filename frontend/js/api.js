@@ -1,21 +1,64 @@
 // ─── EduTutor BD — API Helper (Supabase + Vercel) ────────────
 // No PHP needed — auth/progress go through Supabase JS directly
 
-// ⚠️  REPLACE THESE with your actual Supabase project values
-const SUPABASE_URL      = 'https://jdyyyefybicrqxdagvwf.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpkeXl5ZWZ5YmljcnF4ZGFndndmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAxMzE4NTIsImV4cCI6MjA5NTcwNzg1Mn0.aAe6aeSr5LRTtxqCQZ6fRGt08G52lFMTwD2ZZQ6kIa0';
+const FALLBACK_SUPABASE_URL = 'https://jdyyyefybicrqxdagvwf.supabase.co';
+const FALLBACK_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpkeXl5ZWZ5YmljcnF4ZGFndndmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAxMzE4NTIsImV4cCI6MjA5NTcwNzg1Mn0.aAe6aeSr5LRTtxqCQZ6fRGt08G52lFMTwD2ZZQ6kIa0';
 
 // Python AI backend on Vercel (same domain)
 const PY_API = '/api';
+const PUBLIC_CONFIG_URL = '/api/config/public';
+
+const appConfigState = {
+    promise: null,
+    config: null,
+    client: null,
+};
+
+async function loadAppConfig() {
+    if (appConfigState.config) return appConfigState.config;
+
+    if (!appConfigState.promise) {
+        appConfigState.promise = fetch(PUBLIC_CONFIG_URL)
+            .then(async (res) => {
+                if (!res.ok) {
+                    throw new Error('Public config endpoint returned ' + res.status);
+                }
+                return res.json();
+            })
+            .then((data) => ({
+                supabaseUrl: data?.supabaseUrl || FALLBACK_SUPABASE_URL,
+                supabaseAnonKey: data?.supabaseAnonKey || FALLBACK_SUPABASE_ANON_KEY,
+            }))
+            .catch(() => ({
+                supabaseUrl: FALLBACK_SUPABASE_URL,
+                supabaseAnonKey: FALLBACK_SUPABASE_ANON_KEY,
+            }));
+    }
+
+    appConfigState.config = await appConfigState.promise;
+    return appConfigState.config;
+}
 
 // ─── Supabase client (loaded from CDN in each HTML) ──────────
-function getSupabase() {
-    return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+async function getSupabase() {
+    const config = await loadAppConfig();
+    if (!window.supabase) {
+        throw new Error('Supabase JS SDK is not loaded.');
+    }
+
+    if (!appConfigState.client) {
+        appConfigState.client = window.supabase.createClient(
+            config.supabaseUrl,
+            config.supabaseAnonKey
+        );
+    }
+
+    return appConfigState.client;
 }
 
 // ─── Python AI API ────────────────────────────────────────────
 async function pyCall(endpoint, body = null) {
-    const sb      = getSupabase();
+    const sb      = await getSupabase();
     const session = await sb.auth.getSession();
     const token   = session?.data?.session?.access_token || '';
 
@@ -33,7 +76,7 @@ async function pyCall(endpoint, body = null) {
 
 // ─── Auth helpers ─────────────────────────────────────────────
 async function checkAuth() {
-    const sb      = getSupabase();
+    const sb      = await getSupabase();
     const session = await sb.auth.getSession();
     if (!session?.data?.session) {
         window.location.href = '/index.html';
@@ -43,7 +86,7 @@ async function checkAuth() {
 }
 
 async function logout() {
-    const sb = getSupabase();
+    const sb = await getSupabase();
     await sb.auth.signOut();
     localStorage.clear();
     window.location.href = '/index.html';
@@ -76,7 +119,7 @@ function setLoading(btnId, loading, text = '') {
 
 // ─── Save session to Supabase directly ───────────────────────
 async function saveSession(sessionData) {
-    const sb      = getSupabase();
+    const sb      = await getSupabase();
     const session = await sb.auth.getSession();
     const userId  = session?.data?.session?.user?.id;
     if (!userId) return;

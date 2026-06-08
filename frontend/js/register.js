@@ -39,7 +39,7 @@ async function handleRegister() {
 
     setLoading('register-btn', true);
     try {
-        const sb  = getSupabase();
+        const sb  = await getSupabase();
         const res = await sb.auth.signUp({
             email,
             password,

@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('admin-name').textContent =
         localStorage.getItem('user_name') || 'Admin';
 
-    const sb = getSupabase();
+    const sb = await getSupabase();
 
     try {
         // Fetch all student profiles

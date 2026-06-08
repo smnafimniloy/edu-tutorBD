@@ -36,5 +36,16 @@ async def root():
 async def health():
     return {"status": "healthy"}
 
+@app.get("/api/health")
+async def api_health():
+    return {"status": "healthy"}
+
+@app.get("/api/config/public")
+async def public_config():
+    return {
+        "supabaseUrl": settings.SUPABASE_URL,
+        "supabaseAnonKey": settings.SUPABASE_ANON_KEY,
+    }
+
 # Vercel serverless handler
 handler = Mangum(app)

@@ -14,7 +14,7 @@ let currentBloom    = 0;
 let hintIndex       = 0;
 
 document.addEventListener('DOMContentLoaded', () => {
-  checkAuth();
+  void checkAuth();
   currentSubject = localStorage.getItem('selected_subject') || 'physics';
   const subj = SUBJECTS[currentSubject];
   document.getElementById('subject-title').textContent = subj.name;
@@ -113,17 +113,6 @@ async function submitAnswer() {
     document.getElementById('feedback-section').style.display    = 'block';
 
     if (data.percentage >= 70 && currentBloom < 5) currentBloom++;
-
-    // ✅ MySQL এ session save করো (PHP API)
-    await saveSession({
-      subject:        currentSubject,
-      chapter_id:     currentChapter,
-      question:       currentQuestion.question,
-      student_answer: answer,
-      score:          data.score,
-      max_score:      data.max_score,
-      percentage:     data.percentage,
-    });
 
   } catch (err) {
     alert('মূল্যায়ন করা যায়নি: ' + err.message);

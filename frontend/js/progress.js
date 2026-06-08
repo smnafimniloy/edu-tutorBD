@@ -4,7 +4,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!session) return;
 
     const userId = session.user.id;
-    const sb     = getSupabase();
+    const sb     = await getSupabase();
 
     try {
         const { data: sessions, error } = await sb

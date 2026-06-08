@@ -1,6 +1,6 @@
 // ─── Login — Supabase Auth ────────────────────────────────────
 document.addEventListener('DOMContentLoaded', async () => {
-    const sb      = getSupabase();
+    const sb      = await getSupabase();
     const session = await sb.auth.getSession();
     if (session?.data?.session) {
         const role = localStorage.getItem('user_role');
@@ -22,7 +22,7 @@ async function handleLogin() {
 
     setLoading('login-btn', true);
     try {
-        const sb  = getSupabase();
+        const sb  = await getSupabase();
         const res = await sb.auth.signInWithPassword({ email, password });
 
         if (res.error) throw new Error(res.error.message);

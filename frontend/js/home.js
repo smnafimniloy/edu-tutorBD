@@ -1,6 +1,6 @@
 // ─── Home ────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
-  checkAuth();
+  void checkAuth();
   const name = localStorage.getItem('user_name') || 'শিক্ষার্থী';
   document.getElementById('user-name').textContent = name;
 });
